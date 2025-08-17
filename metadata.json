@@ -1,0 +1,5 @@
+{
+  "name": "MAERO",
+  "description": "An interactive web application to import, view, edit, and export Excel (.xlsx) files directly in the browser. The interface provides a modern, user-friendly way to manipulate spreadsheet data.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Conexión Backend - Maero22</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-card {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .result {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .success { border-left: 4px solid #28a745; }
+        .error { border-left: 4px solid #dc3545; }
+        .info { border-left: 4px solid #17a2b8; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test de Conexión Backend - Maero22</h1>
+    
+    <div class="test-card">
+        <h2>🔗 Estado de la Conexión</h2>
+        <p>Backend URL: <strong>http://localhost:5001</strong></p>
+        <button class="test-button" onclick="testConnection()">🔍 Probar Conexión</button>
+        <div id="connection-result" class="result"></div>
+    </div>
+
+    <div class="test-card">
+        <h2>🧪 Test de Generación de Rutas</h2>
+        <button class="test-button" onclick="testRouteGeneration()">🛣️ Probar Generación de Rutas</button>
+        <div id="routes-result" class="result"></div>
+    </div>
+
+    <div class="test-card">
+        <h2>🔐 Test de Login</h2>
+        <button class="test-button" onclick="testAdminLogin()">👑 Login Admin</button>
+        <button class="test-button" onclick="testRepartoLogin()">🚚 Login Reparto1</button>
+        <div id="login-result" class="result"></div>
+    </div>
+
+    <div class="test-card">
+        <h2>📊 Información del Sistema</h2>
+        <div id="system-info" class="result info">
+            Sistema de Administración Frigorífica Maero22
+            Backend: Node.js + Express + MongoDB
+            Frontend: React + React Router
+            Sistema de rutas: Dinámico basado en roles
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5001';
+
+        async function testConnection() {
+            const resultDiv = document.getElementById('connection-result');
+            resultDiv.className = 'result info';
+            resultDiv.textContent = '🔄 Probando conexión...';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/routes/test`);
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = '✅ Conexión exitosa al backend!';
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `❌ Error de conexión: ${error.message}`;
+            }
+        }
+
+        async function testRouteGeneration() {
+            const resultDiv = document.getElementById('routes-result');
+            resultDiv.className = 'result info';
+            resultDiv.textContent = '🔄 Probando generación de rutas...';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/routes/test`);
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Rutas generadas exitosamente!\n\nTotal usuarios: ${data.totalUsers}\n\nRutas de ejemplo:\n${JSON.stringify(data.testRoutes.slice(0, 2), null, 2)}`;
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `❌ Error generando rutas: ${error.message}`;
+            }
+        }
+
+        async function testAdminLogin() {
+            const resultDiv = document.getElementById('login-result');
+            resultDiv.className = 'result info';
+            resultDiv.textContent = '🔄 Probando login de admin...';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: 'adminpass'
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Login exitoso!\n\nUsuario: ${data.username}\nRol: ${data.role}\nRuta dashboard: ${data.routes.dashboard}\n\nRutas completas:\n${JSON.stringify(data.routes, null, 2)}`;
+                } else {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || `HTTP ${response.status}`);
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `❌ Error en login: ${error.message}`;
+            }
+        }
+
+        async function testRepartoLogin() {
+            const resultDiv = document.getElementById('login-result');
+            resultDiv.className = 'result info';
+            resultDiv.textContent = '🔄 Probando login de reparto...';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'reparto1',
+                        password: 'repartopass'
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Login exitoso!\n\nUsuario: ${data.username}\nRol: ${data.role}\nRuta dashboard: ${data.routes.dashboard}\n\nRutas completas:\n${JSON.stringify(data.routes, null, 2)}`;
+                } else {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || `HTTP ${response.status}`);
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `❌ Error en login: ${error.message}`;
+            }
+        }
+
+        // Auto-test al cargar la página
+        window.onload = function() {
+            setTimeout(testConnection, 1000);
+        };
+    </script>
+</body>
+</html> 
